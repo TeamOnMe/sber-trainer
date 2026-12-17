@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тренажёр аналитика: типовые задачи</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Десять типовых задач аналитика: вероятность, воронка, SQL, Excel. С проверкой ответов и разбором.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b2320'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%235eead4'%3E%E2%88%91%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f3f0e9;--card:#fff;--ink:#1b2320;--muted:#68746e;--line:#e2ded3;
+  --accent:#0f6b5f;--accent-soft:#e3f1ed;--good:#15803d;--bad:#b91c1c;--warn:#b45309;
+  --radius:16px;--shadow:0 1px 2px rgba(27,35,32,.06),0 8px 24px rgba(27,35,32,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  font-variant-numeric:tabular-nums;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0;line-height:1.2;letter-spacing:-.01em}
+button{font:inherit;color:inherit}
+.top{background:var(--ink);color:#fff;padding:18px 0 16px}
+.top-in{max-width:760px;margin:0 auto;padding:0 16px}
+.top h1{font-size:21px}
+.top .sub{margin:6px 0 0;color:#a9b5af;font-size:13.5px}
+.progress{margin-top:14px;display:flex;align-items:center;gap:10px;font-size:13px;color:#cfdad5}
+.track{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+.fill{display:block;height:100%;width:0;background:#5eead4;border-radius:99px;transition:width .3s}
+.reset{border:0;background:transparent;color:#c3cfc9;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:12px 6px;min-height:44px}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.intro{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.intro p{margin:0 0 8px;font-size:14px;color:#56615b}
+.intro p:last-child{margin:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 2px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.task{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:12px;box-shadow:var(--shadow)}
+.task.solved{border-color:#b7dfc4}
+.t-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.t-num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:14px}
+.task.solved .t-num{background:#d9f3e1;color:var(--good)}
+.t-title{font-size:15.5px;font-weight:700;flex:1}
+.badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:#eef2f0;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.q{font-size:14.5px;margin:6px 0 10px}
+.q b{font-weight:700}
+.data{margin:10px 0;overflow-x:auto}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
+th{background:#f5f8f7;font-weight:700}
+.inputs{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:150px}
+.field span{font-size:12px;color:var(--muted)}
+input[type=text]{min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fbfaf7;font:inherit;font-size:16px;width:100%}
+input[type=text]:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px var(--accent-soft)}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.actions .btn{flex:1}
+.btn{min-height:46px;padding:10px 16px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14.5px;cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#0c574d;color:#fff}
+.btn.small{min-height:38px;padding:7px 12px;font-size:13px}
+.feedback{margin-top:10px;font-size:14px;padding:12px 14px;border-radius:12px;display:none;line-height:1.45}
+.feedback.show{display:block}
+.feedback.ok{background:#e8f7ee;border:1px solid #a7e0bb;color:#14532d}
+.feedback.no{background:#fdecec;border:1px solid #f3b4b4;color:#7f1d1d}
+.solution{display:none;margin-top:10px;padding:12px 14px;border-radius:12px;background:#f6f8f6;border:1px dashed var(--line);font-size:14px;line-height:1.5}
+.solution.show{display:block}
+.solution b{color:var(--accent)}
+.solution ul{margin:6px 0 0;padding-left:18px}
+.solution li{margin-bottom:4px}
+.foot{color:var(--muted);font-size:12.5px;text-align:center;margin:20px 0 0;padding:0 10px}
+@media (max-width:480px){
+  .top h1{font-size:18px}
+  .task{padding:14px}
+  .badge{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <h1>Тренажёр: типовые задачи аналитика</h1>
+    <p class="sub">Вероятность, воронка, SQL, Excel — с проверкой и разбором</p>
+    <div class="progress">
+      <span id="progressText">Решено 0 из 10</span>
+      <span class="track"><span class="fill" id="progressFill"></span></span>
+      <button class="reset" id="reset" type="button">сбросить</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <p><b>Как пользоваться.</b> Реши задачу, впиши ответ и нажми «Проверить». Если ошибся — откроется подсказка, а «Разбор» покажет полное решение.</p>
+    <p>Это тренировка на маленьких числах: те же приёмы, что в большом тестовом задании. Считать можно на калькуляторе телефона.</p>
+    <p>Ответы вводи по-русски: дроби через запятую или точку, проценты — просто число (например <b>25</b>, если 25%).</p>
+  </div>
+
+  <div class="chips" id="chips">
+    <button class="chip on" data-type="all" type="button">Все</button>
+    <button class="chip" data-type="prob" type="button">Вероятность</button>
+    <button class="chip" data-type="funnel" type="button">Воронка</button>
+    <button class="chip" data-type="sql" type="button">SQL</button>
+    <button class="chip" data-type="excel" type="button">Excel</button>
+  </div>
+
+  <div id="tasks"></div>
+
+  <p class="foot">Прогресс сохраняется в этом браузере. Вечерний вариант на компьютере — отдельный файл, там задачи крупнее.</p>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  var TASKS = [
+    {
+      id:'p1', type:'prob', badge:'Вероятность',
+      title:'Два бракованных досье из двух',
+      q:'Доля брака — <b>4%</b>. Берут два случайных досье. Какова вероятность, что <b>оба</b> окажутся бракованными? Ответ дай долей (например 0,0016).',
+      inputs:[{label:'Вероятность, доля', placeholder:'0,0016', answer:0.0016, tol:1e-6}],
+      hint:'События независимы, нужны оба одновременно — вероятности перемножаются.',
+      solution:'<b>0,04 × 0,04 = 0,0016</b> (0,16%).<ul><li>4% переводим в долю: 0,04.</li><li>«И то, и другое» для независимых событий — умножение.</li><li>Сложение 4% + 4% = 8% отвечает на другой вопрос и всё равно неверно.</li></ul>'
+    },
+    {
+      id:'p2', type:'prob', badge:'Вероятность',
+      title:'Хотя бы одно бракованное',
+      q:'Доля брака — <b>10%</b>. Берут три досье. Какова вероятность, что <b>хотя бы одно</b> бракованное? Ответ дай долей (например 0,271).',
+      inputs:[{label:'Вероятность, доля', placeholder:'0,271', answer:0.271, tol:1e-4}],
+      hint:'Считай через противоположное событие: все три хорошие.',
+      solution:'<b>1 − 0,9³ = 1 − 0,729 = 0,271</b> (27,1%).<ul><li>Вероятность, что одно досье хорошее: 0,9.</li><li>Все три хорошие: 0,9³ = 0,729.</li><li>«Хотя бы одно брак» — противоположность: 1 − 0,729.</li></ul>'
+    },
+    {
+      id:'f1', type:'funnel', badge:'Воронка',
+      title:'Текущая доля верификации',
+      q:'Приход — <b>600</b> документов в день. Типы x1 : x2 : x3 = <b>1 : 2 : 3</b>. Верифицируется <b>50%</b> документов типа x3, остальные типы не верифицируются. Какая доля потока верифицируется сейчас? Ответ в процентах.',
+      inputs:[{label:'Доля, %', placeholder:'25', answer:25, tol:0.05}],
+      hint:'Сначала найди, сколько документов типа x3 приходит в день: всего 6 частей, x3 — три из них.',
+      solution:'<b>25%</b>.<ul><li>Частей всего 1 + 2 + 3 = 6. На x3 приходится 3/6 = половина: 600 × 3/6 = 300 документов.</li><li>Верифицируется 50% от 300 = 150.</li><li>Доля от потока: 150 / 600 = 0,25 = 25%.</li></ul>'
+    },
+    {
+      id:'f2', type:'funnel', badge:'Воронка',
+      title:'Прирост до +5 п.п.',
+      q:'Та же вводная: 600 документов в день, x3 = 300, верифицируется 150 (25%). Нужно поднять долю на <b>5 процентных пунктов</b>. Сколько документов <b>дополнительно в день</b> и <b>в неделю</b> (5 рабочих дней)?',
+      inputs:[
+        {label:'Дополнительно в день', placeholder:'30', answer:30, tol:0.01},
+        {label:'Дополнительно в неделю', placeholder:'150', answer:150, tol:0.01}
+      ],
+      hint:'Цель 30% от 600 — это 180 документов. Сейчас 150.',
+      solution:'<b>+30 в день, +150 в неделю.</b><ul><li>25% + 5 п.п. = 30%.</li><li>30% от 600 = 180 документов в день.</li><li>180 − 150 = 30 дополнительных в день.</li><li>30 × 5 = 150 в неделю.</li></ul>'
+    },
+    {
+      id:'s1', type:'sql', badge:'SQL',
+      title:'DISTINCT + фильтр по дате',
+      q:'Сколько <b>уникальных</b> штрих-кодов зарегистрированы <b>после 10.04.2022</b>?',
+      data:'<table><tr><th>Code</th><th>Date</th><th>Status</th></tr>' +
+        '<tr><td>АК/1</td><td>2022-04-11</td><td>Зарегистрирован</td></tr>' +
+        '<tr><td>АК/1</td><td>2022-04-12</td><td>Отправлен на хранение</td></tr>' +
+        '<tr><td>АК/2</td><td>2022-04-09</td><td>Зарегистрирован</td></tr>' +
+        '<tr><td>АК/2</td><td>2022-05-01</td><td>Зарегистрирован</td></tr>' +
+        '<tr><td>АК/3</td><td>2022-04-15</td><td>Зарегистрирован</td></tr>' +
+        '<tr><td>АК/3</td><td>2022-06-01</td><td>Снят с регистрации</td></tr>' +
+        '<tr><td>АК/4</td><td>2022-03-01</td><td>Зарегистрирован</td></tr></table>',
+      inputs:[{label:'Количество кодов', placeholder:'3', answer:3, tol:0.001}],
+      hint:'Отбрось строки не с тем статусом и не с той датой, потом убери повторы кодов.',
+      solution:'<b>3</b>: АК/1, АК/2, АК/3.<ul><li>АК/4 — дата раньше 10.04.2022, не подходит.</li><li>АК/2 от 09.04 не подходит, но строка от 01.05 проходит — код остаётся.</li><li>АК/1 и АК/3 проходят по одной строке; вторая строка каждого — другой статус.</li><li>DISTINCT нужен, чтобы один код не посчитался дважды.</li></ul>'
+    },
+    {
+      id:'s2', type:'sql', badge:'SQL',
+      title:'COUNT(DISTINCT) через JOIN',
+      q:'Сколько <b>уникальных</b> штрих-кодов в Москве?',
+      data:'<table><tr><th>Code</th><th>CodePlace</th></tr>' +
+        '<tr><td>М1</td><td>10</td></tr><tr><td>М1</td><td>10</td></tr><tr><td>М2</td><td>10</td></tr>' +
+        '<tr><td>К1</td><td>20</td></tr><tr><td>М3</td><td>10</td></tr><tr><td>К1</td><td>20</td></tr><tr><td>М2</td><td>10</td></tr></table>' +
+        '<p style="font-size:12.5px;color:#68746e;margin:6px 0 0">Place: 10 — Москва, 20 — Казань.</p>',
+      inputs:[{label:'Количество кодов', placeholder:'3', answer:3, tol:0.001}],
+      hint:'JOIN даёт территорию, но строки остаются строками операций. Нужны уникальные коды.',
+      solution:'<b>3</b>: М1, М2, М3.<ul><li>М1 встречается дважды, М2 — дважды, но это один и тот же документ.</li><li>COUNT(*) дал бы 5 строк по Москве, а вопрос про документы.</li><li>Поэтому COUNT(DISTINCT Code).</li></ul>'
+    },
+    {
+      id:'s3', type:'sql', badge:'SQL',
+      title:'GROUP BY + HAVING',
+      q:'Какой штрих-код имеет <b>менее двух операций</b>? Напиши код (например М3).',
+      data:'<table><tr><th>Code</th><th>Операция</th></tr>' +
+        '<tr><td>М1</td><td>Зарегистрирован</td></tr><tr><td>М1</td><td>Отправлен на хранение</td></tr>' +
+        '<tr><td>М2</td><td>Зарегистрирован</td></tr><tr><td>М2</td><td>Отправлен на хранение</td></tr>' +
+        '<tr><td>М2</td><td>Снят с регистрации</td></tr><tr><td>К1</td><td>Зарегистрирован</td></tr>' +
+        '<tr><td>К1</td><td>Снят с регистрации</td></tr><tr><td>М3</td><td>Зарегистрирован</td></tr></table>',
+      inputs:[{label:'Код', placeholder:'М3', answer:['м3','m3'], type:'text'}],
+      hint:'Посчитай строки по каждому коду. Меньше двух — значит ровно одна.',
+      solution:'<b>М3</b> — у него одна операция.<ul><li>М1 — 2, М2 — 3, К1 — 2, М3 — 1.</li><li>Условие на количество внутри группы: GROUP BY Code + HAVING COUNT(*) &lt; 2.</li><li>WHERE здесь не подойдёт: он не знает про COUNT.</li></ul>'
+    },
+    {
+      id:'s4', type:'sql', badge:'SQL',
+      title:'Подзапрос с MAX',
+      q:'Сколько <b>зарегистрированных</b> документов в Москве имеют <b>максимальный срок хранения</b> по таблице?',
+      data:'<table><tr><th>Code</th><th>Term</th><th>Территория</th><th>Status</th></tr>' +
+        '<tr><td>А</td><td>10</td><td>Москва</td><td>Зарегистрирован</td></tr>' +
+        '<tr><td>Б</td><td>5</td><td>Москва</td><td>Зарегистрирован</td></tr>' +
+        '<tr><td>В</td><td>10</td><td>Казань</td><td>Зарегистрирован</td></tr>' +
+        '<tr><td>Г</td><td>10</td><td>Москва</td><td>Снят с регистрации</td></tr>' +
+        '<tr><td>Д</td><td>10</td><td>Москва</td><td>Зарегистрирован</td></tr></table>',
+      inputs:[{label:'Количество', placeholder:'2', answer:2, tol:0.001}],
+      hint:'Максимум по таблице — 10. Дальше три условия: Москва, зарегистрирован, Term = 10.',
+      solution:'<b>2</b>: А и Д.<ul><li>MAX(Term) = 10 по всей таблице.</li><li>В — Казань, не подходит; Г — снят с регистрации, не подходит.</li><li>MAX нельзя писать в WHERE напрямую — нужен подзапрос (SELECT MAX(Term) FROM DOCS).</li></ul>'
+    },
+    {
+      id:'e1', type:'excel', badge:'Excel',
+      title:'Контрольная сумма и доля',
+      q:'Даны количества записей по статусам. Сколько всего записей и какова доля самого частого статуса? Ответ в процентах, округли до целого.',
+      data:'<table><tr><th>Статус</th><th>Записей</th></tr>' +
+        '<tr><td>1</td><td>80</td></tr><tr><td>7</td><td>55</td></tr><tr><td>36</td><td>40</td></tr>' +
+        '<tr><td>6</td><td>30</td></tr><tr><td>11</td><td>25</td></tr><tr><td>30</td><td>12</td></tr><tr><td>3</td><td>8</td></tr></table>',
+      inputs:[
+        {label:'Всего записей', placeholder:'250', answer:250, tol:0.001},
+        {label:'Доля топ-статуса, %', placeholder:'32', answer:32, tol:0.6}
+      ],
+      hint:'Сложи все числа, затем самое большое раздели на сумму.',
+      solution:'<b>250 записей, 32%</b>.<ul><li>80+55+40+30+25+12+8 = 250 — контрольная сумма.</li><li>Самый частый статус «1»: 80 записей.</li><li>80 / 250 = 0,32 = 32%.</li></ul>'
+    },
+    {
+      id:'e2', type:'excel', badge:'Excel',
+      title:'Уникальные пары ГОСБ + ВСП',
+      q:'Сколько <b>уникальных пар «ГОСБ + ВСП»</b> в таблице и сколько уникальных ВСП у ГОСБ 8589?',
+      data:'<table><tr><th>ОСБ</th><th>ВСП</th></tr>' +
+        '<tr><td>0007</td><td>0001</td></tr><tr><td>0007</td><td>0001</td></tr><tr><td>0007</td><td>0002</td></tr>' +
+        '<tr><td>0368</td><td>0101</td></tr><tr><td>0368</td><td>0101</td></tr>' +
+        '<tr><td>8589</td><td>0401</td></tr><tr><td>8589</td><td>0402</td></tr></table>',
+      inputs:[
+        {label:'Уникальных пар', placeholder:'5', answer:5, tol:0.001},
+        {label:'ВСП у 8589', placeholder:'2', answer:2, tol:0.001}
+      ],
+      hint:'Убери повторы строк целиком, а не по одному столбцу.',
+      solution:'<b>5 пар; у 8589 — 2 ВСП.</b><ul><li>Пары: 0007-0001, 0007-0002, 0368-0101, 8589-0401, 8589-0402.</li><li>Повтор 0007-0001 и 0368-0101 — это те же подразделения, их считать дважды нельзя.</li><li>В Excel: скопировать оба столбца → Данные → Удалить дубликаты по обоим.</li></ul>'
+    }
+  ];
+
+  var STORE = 'sber-trainer-v1';
+  var solved = {};
+  try { solved = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch(e){ solved = {}; }
+
+  var list = document.getElementById('tasks');
+  var chips = document.getElementById('chips');
+  var filter = 'all';
+
+  function el(html){ var d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstChild; }
+
+  function render(){
+    list.innerHTML = '';
+    TASKS.forEach(function(t, idx){
+      if (filter !== 'all' && t.type !== filter) return;
+      var card = el(
+        '<article class="task' + (solved[t.id] ? ' solved' : '') + '" data-id="' + t.id + '">' +
+          '<div class="t-head"><span class="t-num">' + (solved[t.id] ? '✓' : (idx+1)) + '</span>' +
+            '<span class="t-title">' + t.title + '</span><span class="badge">' + t.badge + '</span></div>' +
+          '<div class="q">' + t.q + '</div>' +
+          (t.data ? '<div class="data">' + t.data + '</div>' : '') +
+          '<div class="inputs"></div>' +
+          '<div class="actions"><button class="btn primary" data-act="check" type="button">Проверить</button>' +
+            '<button class="btn" data-act="solve" type="button">Разбор</button></div>' +
+          '<div class="feedback"></div><div class="solution"></div>' +
+        '</article>'
+      );
+      var box = card.querySelector('.inputs');
+      t.inputs.forEach(function(inp, i){
+        var f = el('<label class="field"><span>' + inp.label + '</span><input type="text" inputmode="' +
+          (inp.type === 'text' ? 'text' : 'decimal') + '" placeholder="' + (inp.placeholder||'') + '" data-i="' + i + '"></label>');
+        box.appendChild(f);
+      });
+      card.querySelector('[data-act="check"]').addEventListener('click', function(){ check(t, card); });
+      card.querySelector('[data-act="solve"]').addEventListener('click', function(){
+        var s = card.querySelector('.solution');
+        s.innerHTML = t.solution;
+        s.classList.toggle('show');
+      });
+      list.appendChild(card);
+    });
+    updateProgress();
+  }
+
+  function norm(s){
+    return String(s||'').toLowerCase().replace(/\s+/g,'').replace(/ё/g,'е').replace(/%/g,'');
+  }
+
+  function check(t, card){
+    var ok = true, empty = false;
+    var inputs = card.querySelectorAll('input');
+    t.inputs.forEach(function(inp, i){
+      var v = inputs[i].value;
+      if (!v.trim()) { empty = true; ok = false; return; }
+      if (inp.type === 'text'){
+        var variants = Array.isArray(inp.answer) ? inp.answer : [inp.answer];
+        var good = variants.some(function(a){ return norm(a) === norm(v); });
+        if (!good) ok = false;
+        inputs[i].style.borderColor = good ? '#15803d' : '#b91c1c';
+      } else {
+        var num = parseFloat(String(v).replace(/\s/g,'').replace(',', '.').replace('%',''));
+        var goodN = isFinite(num) && Math.abs(num - inp.answer) <= (inp.tol || 0.001);
+        if (!goodN) ok = false;
+        inputs[i].style.borderColor = goodN ? '#15803d' : '#b91c1c';
+      }
+    });
+    var fb = card.querySelector('.feedback');
+    fb.classList.add('show');
+    if (empty){
+      fb.className = 'feedback show no';
+      fb.innerHTML = 'Заполни все поля — и проверяем ещё раз.';
+      return;
+    }
+    if (ok){
+      fb.className = 'feedback show ok';
+      fb.innerHTML = '<b>Верно.</b> ' + t.hint;
+      solved[t.id] = true;
+      card.classList.add('solved');
+      card.querySelector('.t-num').textContent = '✓';
+      try { localStorage.setItem(STORE, JSON.stringify(solved)); } catch(e){}
+      updateProgress();
+    } else {
+      fb.className = 'feedback show no';
+      fb.innerHTML = '<b>Пока не то.</b> ' + t.hint + ' Нажми «Разбор», если хочешь увидеть всё решение.';
+    }
+  }
+
+  function updateProgress(){
+    var total = TASKS.length;
+    var n = TASKS.filter(function(t){ return solved[t.id]; }).length;
+    document.getElementById('progressText').textContent = 'Решено ' + n + ' из ' + total;
+    document.getElementById('progressFill').style.width = (n / total * 100) + '%';
+  }
+
+  chips.addEventListener('click', function(e){
+    var b = e.target.closest('.chip');
+    if (!b) return;
+    filter = b.dataset.type;
+    [].forEach.call(chips.querySelectorAll('.chip'), function(c){ c.classList.toggle('on', c === b); });
+    render();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
+
+  document.getElementById('reset').addEventListener('click', function(){
+    if (!confirm('Сбросить прогресс и начать заново?')) return;
+    solved = {};
+    try { localStorage.removeItem(STORE); } catch(e){}
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
